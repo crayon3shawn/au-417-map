@@ -64,8 +64,6 @@ table.imap th[scope="row"] em{display:block;font-style:normal;font-weight:400;
 /* 天數計算的差別（志工做一天算一天）對兩條路都成立，所以在兩塊之後。 */
 .recdoc .days{margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px}
 
-table.imap td.na{color:var(--ink-3)}
-table.imap td.na b{color:var(--c-rebuild)}
 table.imap tbody tr.grp:not(:first-child) th,
 table.imap tbody tr.grp:not(:first-child) td{border-top:1px solid var(--ink-3)}
 table.imap td.areas{vertical-align:top}

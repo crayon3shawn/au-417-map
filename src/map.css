@@ -40,18 +40,6 @@
   .rail{order:1;border-bottom:1px solid var(--line)}
   .mapwrap{order:2}
 }
-.lay{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
-  padding:9px 10px;border-radius:3px;cursor:pointer;transition:background .12s}
-.lay:hover{background:var(--sunk)}
-.lay:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:1px}
-.lay input{appearance:none;width:15px;height:15px;margin:0;border:1.5px solid var(--line-2);
-  border-radius:2px;background:var(--paper);cursor:pointer;position:relative;flex:none}
-.lay input:checked{background:var(--sw);border-color:var(--sw)}
-.lay input:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
-  border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(42deg)}
-.lay .nm{font-weight:500;font-size:14px;line-height:1.35}
-.lay .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-3)}
-.lay .ct{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 .seg{display:flex;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
 .seg button{flex:1;appearance:none;border:0;background:var(--paper);color:var(--ink-2);
@@ -63,16 +51,8 @@
 .legend .seg{margin-bottom:9px}
 .legend .seg button{font-size:12.5px;padding:5px 4px}
 .qhint:empty{display:none}
-.btn{appearance:none;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);
-  font-family:inherit;font-weight:600;font-size:14px;
-  letter-spacing:.06em;padding:8px 12px;border-radius:3px;cursor:pointer}
-.btn:hover{background:var(--sunk)}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .note{font-size:12.5px;line-height:1.55;color:var(--ink-2);background:var(--warn-bg);
   border:1px solid var(--warn-line);border-radius:3px;padding:9px 11px}
-.src{font-size:12.5px;line-height:1.6;color:var(--ink-3)}
-.src a{color:var(--ink-2)}
-.src a:hover{color:var(--accent)}
 
 .mapwrap{position:relative;background:var(--paper-2);min-height:0;overflow:hidden}
 /* 高度由 sizeMapPane() 依州的形狀算出來覆蓋。這裡的值是 JS 還沒跑之前的預設。 */
@@ -83,8 +63,6 @@ svg.map.drag{cursor:grabbing}
 .tropic{stroke:var(--ink-3);stroke-width:.9;stroke-dasharray:5 4;fill:none;opacity:.6}
 .tropiclbl{fill:var(--ink-3);font-family:"Barlow Condensed",sans-serif;font-weight:600;
   letter-spacing:.12em;text-transform:uppercase}
-/* 每個郵區只有一條 path。沒被篩選到時 fill-opacity 為 0，只剩邊界線，
-   所以永遠看得到郵區格線，而切換篩選只是加減一個 class，不動幾何。 */
 /* 每個郵區只有一條 path，顏色直接就是答案：沒有篩選、沒有第二個軸 */
 .poa{fill-opacity:var(--fill-a);stroke:var(--edge);stroke-width:.8;
   stroke-linejoin:round;cursor:pointer}
@@ -162,7 +140,6 @@ svg.map.drag{cursor:grabbing}
 .lg span{flex:1}
 .lg b{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
   font-weight:600;font-size:11px;color:var(--ink)}
-.legend.split #r-rebuild{display:none}
 .lg i{width:13px;height:11px;border-radius:2px;flex:none;background:var(--sw);
   opacity:var(--fill-a);border:.5px solid var(--edge)}
 /* 「其中 N 個還有另一條路」。用文字回答「我是不是漏看了什麼」，不加第二個
@@ -181,7 +158,3 @@ svg.map.drag{cursor:grabbing}
   padding:5px 8px;border-radius:3px;font-size:12.5px;white-space:nowrap;opacity:0;
   transition:opacity .1s;font-family:"IBM Plex Mono",monospace;z-index:5}
 .tip.on{opacity:1}
-.count{position:absolute;right:14px;top:14px;background:var(--surface);border:1px solid var(--line);
-  border-radius:4px;padding:7px 11px;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink-2)}
-.count b{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600;font-size:14px}
-@media (max-width:560px){ .count{display:none} }

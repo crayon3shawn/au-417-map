@@ -104,37 +104,80 @@ if __name__ == "__main__":
 
 
 class TestSharedComponents(unittest.TestCase):
-    """外殼與元件的 CSS 只能有一份。
+    """外殼與元件的 CSS 只能有一份，且檔案本身必須是合法、無重複的規則。
 
     這條規則是被咬過才立的：兩個頁面原本各自維護一份 CSS，27 個同名選擇器裡
     有 13 個內容已經漂走（內距 22 vs 26、圓角 3 vs 4、卡片背景色不同），而且
-    有三個是同名不同物（.card／.verdict／.bar 在兩頁指不同元件）。漂走不會有
-    任何錯誤訊息，只會變成「兩頁長得不一樣」，要有人看到才會發現。
+    有三個是同名不同物（.card／.verdict／.bar 在兩頁指不同元件）。後來又在
+    abb068b 刪各州卡片時把 portal.css 貼重了 78 行、還留下半條帶孤兒 `}` 的
+    殘片，這些都不會拋錯，只會默默覆寫或讓瀏覽器吞掉規則。
     """
 
+    PAGE_CSS = ("map.css", "portal.css", "about.css")
+    ALL_CSS = ("tokens.css", "base.css", "map.css", "portal.css", "about.css")
+
     @staticmethod
-    def selectors(name):
-        """只看最外層的選擇器。@media 裡面的是「這個尺寸下的覆寫」，兩邊各自
-        有一份是合理的——州頁的標頭在手機上會黏頂並收合，入口頁沒有那個行為。"""
-        import re
+    def _strip_comments(name):
         t = (ROOT / "src" / name).read_text(encoding="utf-8")
-        t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+        return re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
+
+    @classmethod
+    def outer_selector_list(cls, name):
+        """只看最外層的選擇器（保留出現順序以便抓同檔重複）。@media 裡面的是
+        「這個尺寸下的覆寫」，兩邊各自有一份是合理的——州頁的標頭在手機上會
+        黏頂並收合，入口頁沒有那個行為。"""
+        t = cls._strip_comments(name)
         t = re.sub(r"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", t, flags=re.S)
-        return {re.sub(r"\s+", "", m.group(1))
+        return [re.sub(r"\s+", "", m.group(1))
                 for m in re.finditer(r"([^{}]+)\{", t)
-                if not m.group(1).strip().startswith("@")}
+                if not m.group(1).strip().startswith("@")]
+
+    @classmethod
+    def selectors(cls, name):
+        return set(cls.outer_selector_list(name))
 
     def test_共用檔存在(self):
         self.assertTrue((ROOT / "src" / "base.css").exists())
 
+    def test_CSS大括弧成對且沒有殘留宣告(self):
+        for name in self.ALL_CSS:
+            with self.subTest(file=name):
+                t = self._strip_comments(name)
+                depth = 0
+                for lineno, line in enumerate(t.splitlines(), 1):
+                    for ch in line:
+                        if ch == "{":
+                            depth += 1
+                        elif ch == "}":
+                            depth -= 1
+                            self.assertGreaterEqual(
+                                depth, 0,
+                                f"{name}:{lineno} 出現多餘的 `}}`，請刪除殘留的 CSS 片段")
+                self.assertEqual(depth, 0, f"{name} 有未閉合的 `{{`（結尾層數 {depth}）")
+
+    def test_單一CSS檔內不能有重複選擇器(self):
+        for name in ("base.css",) + self.PAGE_CSS:
+            with self.subTest(file=name):
+                seen, dups = set(), []
+                for sel in self.outer_selector_list(name):
+                    if sel in seen and sel not in dups:
+                        dups.append(sel)
+                    seen.add(sel)
+                self.assertEqual(
+                    [], dups,
+                    f"{name} 內有重複的最外層選擇器 {dups}，請合併或刪除重複區塊")
+
     def test_兩個頁面的CSS不能有同名選擇器(self):
-        a, b = self.selectors("map.css"), self.selectors("portal.css")
-        self.assertEqual(set(), a & b,
-                         "同名選擇器要嘛抽到 base.css，要嘛其中一邊改名")
+        by_file = {name: self.selectors(name) for name in self.PAGE_CSS}
+        for i, a in enumerate(self.PAGE_CSS):
+            for b in self.PAGE_CSS[i + 1:]:
+                self.assertEqual(
+                    set(), by_file[a] & by_file[b],
+                    f"{a} 與 {b} 有同名選擇器 {by_file[a] & by_file[b]}，請抽到 base.css 或改名")
 
     def test_共用檔的選擇器不能在頁面檔重複宣告(self):
         base = self.selectors("base.css")
-        for name in ("map.css", "portal.css"):
+        for name in self.PAGE_CSS:
             dup = base & self.selectors(name)
             self.assertEqual(set(), dup, f"{name} 重複宣告了 base.css 已有的 {dup}")
 
@@ -144,18 +187,51 @@ class TestNoDeadCSS(unittest.TestCase):
 
     改版面時最容易留下這種東西：把一組併排的控制項改成堆疊之後，原本那組
     規則就沒人用了，但不會有任何錯誤訊息。實際上一次改版就留下 14 條。
+
+    比對的是實際出現在 HTML／JS／strings.json 裡的 class 名稱，不是全文子字串
+    ——用子字串比對時 `.lay` 會被 `display=swap` 擋住、`.mix` 會被 `p_state_mix`
+    擋住、`.na` 會被 `name=` 擋住，死規則會悄悄活下來。
     """
 
+    @staticmethod
+    def used_classes():
+        import json
+        used = set()
+        for p in sorted((ROOT / "src").glob("*.html")):
+            t = re.sub(r"<!--.*?-->", "", p.read_text(encoding="utf-8"), flags=re.S)
+            for m in re.finditer(r'class="([^"]+)"', t):
+                used |= {c for c in m.group(1).split() if re.fullmatch(r"[a-z][a-z0-9-]*", c)}
+        strings = json.loads((ROOT / "data" / "strings.json").read_text(encoding="utf-8"))["s"]
+        for entry in strings.values():
+            for text in entry.values():
+                for m in re.finditer(r'class="([^"]+)"', text):
+                    used |= {c for c in m.group(1).split() if re.fullmatch(r"[a-z][a-z0-9-]*", c)}
+        for p in sorted((ROOT / "src").glob("*.js")):
+            t = p.read_text(encoding="utf-8")
+            t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+            t = "\n".join(re.sub(r"//.*$", "", ln) for ln in t.splitlines())
+            for m in re.finditer(r'class="([^"]+)"', t):
+                raw = re.sub(r"\$\{[^}]*\}", " ", m.group(1))
+                used |= {c for c in raw.split() if re.fullmatch(r"[a-z][a-z0-9-]*", c)}
+            for m in re.finditer(r"\.className\s*=\s*([^\n;]+)", t):
+                for lit in re.findall(r"['\"]([^'\"]+)['\"]", m.group(1)):
+                    used |= {c for c in lit.split() if re.fullmatch(r"[a-z][a-z0-9-]*", c)}
+            for m in re.finditer(r"\bclass\s*:\s*([^,}]+)", t):
+                for lit in re.findall(r"['\"]([^'\"]+)['\"]", m.group(1)):
+                    used |= {c for c in lit.split() if re.fullmatch(r"[a-z][a-z0-9-]*", c)}
+            for m in re.finditer(r"\.classList\.\w+\(([^)]+)\)", t):
+                for lit in re.findall(r"['\"]([a-z][a-z0-9-]*)['\"]", m.group(1)):
+                    used.add(lit)
+            for m in re.finditer(r"const\s+(\w+)\s*=\s*\[([^\]]+)\]", t):
+                if re.search(r"classList\.\w+\(\s*\.\.\." + re.escape(m.group(1)), t):
+                    for lit in re.findall(r"['\"]([a-z][a-z0-9-]*)['\"]", m.group(2)):
+                        used.add(lit)
+            for m in re.finditer(r"(?:querySelector(?:All)?|closest)\(\s*['\"]([^'\"]+)['\"]", t):
+                used |= set(re.findall(r"\.([a-z][a-z0-9-]*)", m.group(1)))
+        return used
+
     def test_沒有沒人用的class(self):
-        import re
-        # 樣板、JS、以及 strings.json——介面字串裡也會帶 class（例如 .mono）。
-        # foot.js 是兩頁共用的頁尾，它產生的 class 只出現在那個檔裡；漏掉它的話
-        # .foot-note 這種會被誤報成死規則。共用片段一律要進這份清單。
-        corpus = "".join(
-            (ROOT / f).read_text(encoding="utf-8")
-            for f in ("src/template.html", "src/portal.html", "src/about.html",
-                      "src/map.js", "src/portal.js", "src/about.js", "src/foot.js",
-                      "data/strings.json"))
+        used = self.used_classes()
         dead = set()
         for name in ("base.css", "map.css", "portal.css", "about.css"):
             t = (ROOT / "src" / name).read_text(encoding="utf-8")
@@ -164,6 +240,6 @@ class TestNoDeadCSS(unittest.TestCase):
                 if sel.strip().startswith("@"):
                     continue
                 for cls in re.findall(r"\.([a-z][a-z0-9-]*)", sel):
-                    if cls not in corpus:
+                    if cls not in used:
                         dead.add(f"{name}: .{cls}")
-        self.assertEqual(set(), dead, "CSS 有沒人用的 class")
+        self.assertEqual(set(), dead, "CSS 有沒人用的 class，請刪除對應規則")
