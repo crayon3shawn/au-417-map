@@ -18,8 +18,6 @@ body{
    字體更像「標籤」而不是「一句短句」。 */
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:12.5px;
   letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
-/* 主要的那幾個上強調色，其餘維持灰——全部都上色等於都沒重點 */
-.eyebrow.lead{color:var(--accent)}
 /* 字標。站台原本沒有任何識別，只有純文字標題。「417」短、好認、就是簽證
    代號本身，不需要另外解釋。 */
 .mark{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-weight:700;
@@ -41,19 +39,13 @@ a.mark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   font-size:24px;letter-spacing:.02em;text-wrap:balance}
 .topbar .spacer{flex:1 1 40px}
 .nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-/* 標頭右邊那排（州導覽、主題、語言）必須是同一個高度。三者原本各自決定行高
-   ——導覽繼承 20px、#theme 寫死 1、.lang 沒設所以算出 normal(約 15px)——
-   量出來是 30 / 24 / 25 三種高度，並排時參差不齊。行高在這裡一起釘死，
-   誰都不要自己決定。 */
-.nav a,.nav span,.lang{line-height:20px}
+/* 標頭右邊那排（州導覽、主題、語言）必須是同一個高度與外觀。三者原本各自決定
+   行高與邊框底色，並排時參差不齊。行高與外觀在這裡一起釘死，誰都不要自己決定。 */
 /* 高度一致之後還要對齊：標頭是 align-items:baseline，而 ☾ 的字級比旁邊大
    （符號要看得清楚），基線對齊會讓它比別人高 1px。這排的盒子既然一樣高，
    置中對齊就完全齊平，也不受將來誰改字級影響。 */
 .topbar .nav,.topbar .lang{align-self:center}
-/* 州導覽、主題、語言是同一排上的同一種東西，外觀就該完全一樣。原本三者
-   分開宣告，邊框（--line vs --line-2）與底色（透明 vs --paper）都漂走了，
-   在標頭上看起來像兩種按鈕混在一起。合成一條規則，誰都不要自己決定。 */
-.nav a,.nav span,.lang{font-family:inherit;font-weight:600;
+.nav a,.nav span,.lang{line-height:20px;font-family:inherit;font-weight:600;
   font-size:12.5px;letter-spacing:.04em;padding:4px 9px;border-radius:3px;
   border:1px solid var(--line);background:transparent;
   text-decoration:none;color:var(--ink-2);white-space:nowrap}
@@ -66,17 +58,6 @@ a.mark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
    的字寬不同會讓旁邊的按鈕跳動。字級放大是為了符號看得清楚，但**不要**動
    行高——動了就會比旁邊矮一截，那正是先前的問題。 */
 #theme{min-width:34px;text-align:center;font-size:14px}
-/* 出處與建置日期是溯源資訊，不是要操作的東西，所以放在最下面的出處段落裡。
-   字串很長，nowrap 會在手機上把整個頁面推寬造成橫向捲動。 */
-/* 溯源資訊：等寬、大寫、寬字距的細帶。它是「這份資料哪來的、什麼時候的」，
-   不是要操作的東西，所以壓到最小但仍然看得到。 */
-.stamp{display:block;margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;
-  letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ink-3);white-space:normal;overflow-wrap:anywhere}
-/* 公開網址看起來比私人連結「官方」，免責要在看得到的地方，不能只放頁尾。
-   但它不需要一整條反白的底——那個重量會讓它比下面的工具還搶眼。 */
-/* 沒有這條的話官方連結會拿到瀏覽器預設的藍——在近黑底上刺眼，
-   而且是全站唯一一個不在色票裡的顏色。 */
 .blk{display:flex;flex-direction:column;gap:10px}
 
 /* 產業決定整張圖的意思，所以放在搜尋上面 */

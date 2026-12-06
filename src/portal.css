@@ -4,7 +4,6 @@
    跟州頁一樣，這樣兩個頁面的骨架才是同一套。 */
 #indnote{display:block;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);
   font-size:12.5px;color:var(--ink-3);line-height:1.5}
-#indnote .dim{color:var(--ink-3);opacity:.75}
 /* 這裡原本還有 #indnote a{color;white-space:nowrap}。顏色 base.css 的
    .indcard .bd a 已經給了，是重複宣告；nowrap 則是 bug——觀光餐旅那句
    「請參考官方 Remote and Very Remote ＋ Northern Australia →」一行排不下，
@@ -27,91 +26,12 @@
 .hits .rbar{display:flex;height:6px;border-radius:2px;overflow:hidden;
   background:var(--paper);flex:none;width:64px;align-self:center}
 .hits .rbar i{display:block}
-.hint{color:var(--ink-3);font-size:12.5px}
 /* 判定面板的骨架（.detail / .ans / .pcn / .say / .loc）在 base.css，兩頁共用。
    這裡只補入口頁多出來的東西：行政區名、州別縮寫、內文段。
    原本這一段有自己的 answer/chip/body/rname 一整組——那是在兩頁還沒統一
    之前留下來的第二套版面。 */
 .detail .sub{font-size:12.5px;color:var(--ink-2);line-height:1.55}
 .detail .legend2{margin-top:0}
-.golink{display:inline-flex;align-items:center;gap:6px;margin-top:11px;
-  font-family:inherit;font-weight:600;font-size:14px;
-  letter-spacing:.06em;color:var(--ink);text-decoration:none;
-  border:1px solid var(--line-2);border-radius:4px;padding:7px 13px;background:var(--surface)}
-.golink:hover{background:var(--sunk)}
-.nomap{margin-top:11px;font-size:12.5px;color:var(--ink-3)}
-
-/* ---- 版面 ---- */
-/* 地圖與卡片原本並排，但兩者高度差很多（地圖 526px、卡片 944px），
-   左欄下半整片空著。改成上下堆疊，地圖有空間、卡片變成清楚的次要清單。 */
-/* 上半是「工具」，跟州頁同一套語言：左欄問問題與看答案，右邊整塊給地圖。
-   下半是「文件」，整寬但限制行寬——長文需要 65 字元左右才好讀。
-   分成兩種區塊而不是拆成兩個頁面：說明只有 1.4 屏、1600 字，撐不起獨立頁面，
-   而且那段內容正是這個站的信用來源，藏起來等於把最有說服力的東西收掉。 */
-/* 標頭、工具帶、兩條細帶合起來剛好一屏，工具帶吃掉剩下的高度。
-   原本是寫死的 calc(100vh - 210px)，標頭一改高度就對不上——而且那些細帶在窄
-   螢幕上會換行，高度本來就不是固定的。交給 flex 算才不會每次改版都要重調。 */
-/* 要用 height 不是 min-height：min-height 只是下限，容器仍然會被內容撐開，
-   工具帶就永遠拿不到「剩下的空間」而是「內容需要的空間」。
-   min-height 當地板——視窗太矮時整頁自然變長，不要把內容壓扁。 */
-.viewport{height:100vh;min-height:640px;display:flex;flex-direction:column}
-.viewport > *{flex:none}
-.app{flex:1 1 auto;min-height:0;
-  display:grid;grid-template-columns:minmax(360px,34%) 1fr;
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-/* min-height:0 是必要的：grid 項目預設 min-height:auto，內容比列高長時會把
-   整列頂開，overflow-y:auto 就永遠不會生效——左欄會一路長下去蓋掉下面的文件。 */
-.app-rail{min-width:0;min-height:0;overflow-y:auto;padding:30px 30px 34px;
-  border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px}
-
-/* 地圖直接鋪在畫布上，沒有容器。參考圖的地圖是浮在深色底上的，加一個邊框
-   圓角的盒子會把它降級成「頁面上的一個元件」。 */
-.app-map{position:relative;min-width:0;min-height:0;background:var(--paper-2);
-  display:flex;flex-direction:column}
-/* 圖說。這張圖能做什麼（點一州進那一州的地圖）與虛線是什麼意思，畫面上原本
-   沒有任何地方講。放在圖下面而不是上面——先看到圖，需要時才讀說明。 */
-.mapcap{margin:0;padding:10px 16px 14px;font-size:12px;line-height:1.5;
-  color:var(--ink-3);text-align:center}
-@media (max-width:900px){
-  /* 手機不鎖一屏——內容要能自然往下排 */
-  /* 手機不鎖一屏，但仍用 flex 排序：免責要留在標頭下面。桌機它排在工具帶
-     之後（不擋在標題與工具中間），手機照那個順序的話會被排到地圖後面，
-     大概往下一千五百像素——那就等於沒放了。 */
-  .viewport{height:auto;min-height:0;display:flex;flex-direction:column}
-  .viewport .topbar{order:0}
-  .viewport .app{order:2}
-  /* 左欄用 display:contents 退出版面，它底下的區塊就直接成為 .app 的子項。 */
-  .app{display:flex;flex-direction:column;height:auto;min-height:0;
-    border:0;margin-top:20px;gap:24px;padding:0 26px}
-  /* 單欄寬度上限。斷點是 900px，所以 iPad 直式（744／834）走的是這個手機
-     版面——量到的：答案面板被拉到 692／782px 寬，但裡面的判定列只有 266px，
-     右半邊整片空的；全澳圖膨脹成 782x621 佔掉大半個螢幕；說明文字一行拉到
-     742px，而字級只有 12.5px。
-     它不是壞掉，是被拉開了。給單欄一個上限並置中就好——手機（≤640px）本來
-     就到不了這個寬度，完全不受影響。 */
-  .app{max-width:640px;margin-left:auto;margin-right:auto;width:100%}
-  .app-rail{display:contents}
-  /* 手機上的順序：查詢 → 地圖。左欄現在只剩這兩塊——產業選擇器與定義卡已經
-     搬到下面的「郵區分布」區塊，跟它們控制的卡片放在一起。 */
-  .blk-search{order:0}
-  .app-map{order:1}
-  /* 高度跟著澳洲的長寬比走（--au-aspect 由 portal.js 依 viewBox 設定），
-     不用固定的 52vh——橫向的澳洲塞進直式窗格會上下各留一大條空白。 */
-  /* 長寬比套在 svg 上，不是套在整個格子上——格子現在還裝著圖說，套在格子上
-     會把圖擠扁。 */
-  .app-map{height:auto;border-radius:6px;border:1px solid var(--line)}
-  .app-map > svg.au{aspect-ratio:var(--au-aspect, 1.35);
-    max-height:52vh;min-height:240px;flex:none}
-  .dist{margin-bottom:30px}
-  .doc{padding-left:0;padding-right:0}
-}
-/* 各州卡片拿掉之後，這個標頭只剩產業選擇器。 */
-.disthd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
-.disthd .eyebrow{display:block;margin:0}
-.indpick{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-3)}
-.indpick .ind{width:auto;min-width:160px}
-@media (max-width:560px){ .indpick{width:100%} .indpick .ind{flex:1} }
-.legend2{margin-top:0}
 .golink{display:inline-flex;align-items:center;gap:6px;margin-top:11px;
   font-family:inherit;font-weight:600;font-size:14px;
   letter-spacing:.06em;color:var(--ink);text-decoration:none;
@@ -216,21 +136,11 @@ svg.au{position:relative;z-index:1;display:block;width:100%;height:100%;flex:1;m
   letter-spacing:.09em;paint-order:stroke;stroke:var(--halo);stroke-linejoin:round;
   pointer-events:none;text-anchor:middle}
 
-  border:1px solid var(--line);border-radius:5px;padding:13px 15px}
 .legend2{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:7px;font-size:12.5px;color:var(--ink-2)}
 .legend2 span{display:flex;align-items:center;gap:5px}
 .legend2 i{width:9px;height:9px;border-radius:2px;background:var(--sw)}
 .legend2 b{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink)}
 
-/* 每一組（＝吃同一張郵區表的產業）之間畫一條較重的線。第一組緊接著表頭，
-   表頭底下本來就有線，不必再加一條。 */
-/* 表名儲存格在群組裡是垂直置中的，看起來會跟第一列的產業名對不齊。 */
-/* 窄螢幕：表格攤成一疊卡片。
-   量到的：表格 680px 塞在 388px 的框裡，可橫捲但沒有任何提示，而「範圍」那一
-   欄實際寬 362px，畫面上只看得到 71px——那一欄正是這張表存在的理由（農牧的
-   二次加工不算、礦業的支援服務算），在手機上等於沒有。
-   斷點取 700px 而不是版面的 900px：744px 以上（iPad 直式）表格是完整顯示的，
-   不需要改成卡片。 */
 /* 跟著滑鼠的光源。節點由 lamp.js 建，只有「深色 + 有滑鼠 + 沒要求減少動態」
    才會出現，所以這裡不做任何條件判斷。州頁沒有這個，理由寫在 lamp.js 檔頭。
    .lamp 負責裁切（光暈比容器大，不裁會溢出到旁邊的側欄），<i> 負責移動——
