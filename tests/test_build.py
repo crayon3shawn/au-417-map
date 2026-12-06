@@ -134,14 +134,6 @@ class TestBbox(unittest.TestCase):
         self.assertEqual(build.bbox([[[1, 2], [3, 4]], [[-1, 9], [0, 0]]]), [-1, 0, 3, 9])
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class TestRobotsMeta(unittest.TestCase):
     """開發版現在只在本機建，不上 Pages，但這行 meta 還是留著當保險。
 
@@ -244,3 +236,7 @@ class TestSources(unittest.TestCase):
         strings = load(ROOT / "data" / "strings.json")["s"]
         for k in keys:
             self.assertIn(k, strings, f"{k} 沒有對應的字串")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
