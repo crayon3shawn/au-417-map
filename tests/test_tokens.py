@@ -155,7 +155,7 @@ class TestNoDeadCSS(unittest.TestCase):
             (ROOT / f).read_text(encoding="utf-8")
             for f in ("src/template.html", "src/portal.html", "src/about.html",
                       "src/map.js", "src/portal.js", "src/about.js", "src/foot.js",
-                      "data/strings.json"))
+                      "src/verdict.js", "data/strings.json"))
         dead = set()
         for name in ("base.css", "map.css", "portal.css", "about.css"):
             t = (ROOT / "src" / name).read_text(encoding="utf-8")

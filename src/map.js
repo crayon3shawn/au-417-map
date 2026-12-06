@@ -91,13 +91,6 @@ for(let lat=-10; lat>=-30; lat-=2)
 over.appendChild(grat);
 
 // ---- 郵區面 ----
-// 每個郵區的旗標記的是「它在五張地區表裡的成員資格」，不是判定結果——
-// 判定取決於選了哪個產業，所以切換產業只要換一組遮罩重新上色。
-const BIT_FIRE = 8, BIT_DISASTER = 16, REBUILD = BIT_FIRE | BIT_DISASTER;
-// 判定色。宣告在這裡而不是用到的地方附近——答案面板與色點都在前段用它，
-// 放在後面只是靠「那些函式要等互動才跑」僥倖躲過 TDZ。
-const CAT_COLOR = {work:'var(--c-work)', rebuild:'var(--c-rebuild)', none:'var(--c-none)'};
-
 // 目前的地圖檢視：work（跟著產業走）／fire／flood。宣告要在 colorOf 之前——
 // let 有 TDZ，而初始化時就會走到上色。
 // 記在 localStorage：看過災害表的人多半下次還想從那裡看。
@@ -110,97 +103,16 @@ try {
 let industry = META.industries.find(i => i.key === META.industry) || META.industries[0];
 const workMask = () => industry.mask;
 
-// 三個互斥的答案。顏色就是答案本身，沒有第二個軸。
-//   work    這個產業認可的地區表裡，一般工作就算
-//   rebuild 不在那些表裡，但被宣告為災區，只有災後重建工作算
-//   none    兩者皆非
 const catFor = (f, mask) => (f & mask) ? 'work' : (f & REBUILD) ? 'rebuild' : 'none';
-// 地圖上色、色點、統計都要挑一個產業來數——那些是分布，一次只能用一把尺。
 const catOf = f => catFor(f, workMask());
 
-// 答案面板不走 catOf：查一個郵區時，答案把所有產業一次講完，不要求使用者
-// 先在上面的選擇器裡承諾一個行業。跟入口頁同一套（見 portal.js 的 indGroups）。
-//
-// 這件事在州頁比在入口頁更要緊：使用者多半是從入口頁的「在○○地圖上看 →」
-// 跳過來的，而入口頁剛剛才告訴他「看你做哪一行」。跳過來只剩選擇器預設的
-// 那一行的答案，等於我們自己的按鈕把答案改窄了。
-function indGroups(){
-  const out = [];
-  for(const i of META.industries){
-    const nm = lang === 'zh' ? i.label : (i.label_en || i.label);
-    const g = out.find(x => x.mask === i.mask);
-    if(g) g.names.push(nm); else out.push({mask: i.mask, names: [nm]});
-  }
-  return out;
-}
-
-// 這個郵區有沒有災後重建這條路。宣告在這裡而不是用到的地方附近——
-// paintDot 與 answerBody 都要用，放在後面只是靠「那些函式要等互動
-// 才跑」僥倖躲過 TDZ（CAT_COLOR 先前就是這樣）。
-const hasRecovery = f => !!(f & REBUILD);
-
-// 候選列的色點。跟入口頁同一個做法與同一個順序，完整理由在 portal.js 的
-// 同名函式：只有算／不算兩個值，重建走外環——它是郵區的屬性，不屬於任何
-// 一個產業，畫成其中一半就變回這一版要拆掉的誤讀。
-function paintDot(btn, f){
-  const g = indGroups();
-  const c = m => (f & m) ? CAT_COLOR.work : CAT_COLOR.none;
-  btn.style.setProperty('--hc', c(g[0].mask));
-  btn.style.setProperty('--hc2', c(g[g.length - 1].mask));
-  btn.classList.toggle('rt', hasRecovery(f));
-}
-
-// 答案面板的兩個組成，跟入口頁同一套（見 portal.js 的同名函式，那裡有完整
-// 的理由）。摘要：災後重建不是某個產業的判定值，是獨立於產業的第二條路——
-// 「觀光與餐旅 → 只有災後重建工作算」會被讀成餐旅工作在這裡算，但實際上算
-// 的是重建工作本身。所以拆成兩個獨立的問題：這一行的一般工作算不算，以及
-// 這個郵區有沒有重建這條路。
-
-function answerHead(f){
-  const groups = indGroups().map(g => ({work: !!(f & g.mask)}));
-  const allWork = groups.every(g => g.work);
-  const noneWork = groups.every(g => !g.work);
-  if(!allWork && !noneWork) return {say: T('say_depends'), band: 'var(--ink)', none: false};
-  if(allWork) return {say: T('say_all_work'), band: CAT_COLOR.work, none: false};
-  return hasRecovery(f)
-    ? {say: T('say_rebuild_only'), band: CAT_COLOR.rebuild, none: false}
-    : {say: T('say_all_none'),     band: CAT_COLOR.none,    none: true};
-}
-
-function answerBody(f){
-  const sep = lang === 'zh' ? '、' : ', ';
-  const groups = indGroups().map(g => ({names: g.names, work: !!(f & g.mask)}));
-  const uniform = groups.every(g => g.work === groups[0].work);
-  const rows = uniform ? '' : groups.map(g =>
-      `<div class="verdict" style="--vc:${g.work ? CAT_COLOR.work : CAT_COLOR.none}">`
-      + `<span class="dot"></span><span><b>${esc(T(g.work ? 'grp_work' : 'grp_nowork'))}</b>`
-      + `<br>${esc(g.names.join(sep))}</span></div>`
-    ).join('');
-  if(!hasRecovery(f)) return rows;
-  // 表名要寫出來：送件時官方問的就是這個。tbl_* 自己就帶著「官方表：」，
-  // 不要再加一層標籤。
-  // 答案面板只留「要不要繼續看下去」需要的三件事：這裡有另一條路、判斷的
-  // 對象是工作不是工種、是哪一張表加起算日。範圍、官方舉例、送件注意事項、
-  // 天數計算全部搬到頁面下方的 #recovery。
-  //
-  // 為什麼搬：那些內容加起來七段，塞在郵遞區號正下方會把答案本身淹掉，而它們
-  // 是「決定要走這條路之後才需要讀」的東西，不是查詢當下的判斷依據。
-  const when = [(f & BIT_FIRE) ? [T('tbl_bushfire'), T('rec_fire_when')] : null,
-                (f & BIT_DISASTER) ? [T('tbl_disaster'), T('rec_disaster_when')] : null]
-      .filter(Boolean)
-      .map(([tbl, w]) => `<p class="rt"><em class="tbl">${esc(tbl)}</em> ${esc(w)}</p>`).join('');
-  return rows
-    + `<div class="route"><b>${esc(T('recovery_h'))}</b>`
-    + `<p><em class="key">${esc(T('rec_key'))}</em></p>`
-    + when
-    // 跨頁錨點：完整說明住在說明頁，工具頁上沒有那個區塊。
-    // 沒有 about_url（TARGET=artifact 沒填）時就不放連結——寧可少一個入口，
-    // 也不要給一個點了不會動的東西。
-    + (META.about_url
-        ? `<p><a class="more" href="${META.about_url}#recovery">${esc(T('rec_more'))}</a></p>`
-        : '')
-    + `</div>`;
-}
+// 判定與候選色點由共用的 src/verdict.js 提供；用 var 掛到頂層供 tests/answers.js 驗。
+var { paintDot, answerHead, answerBody } = createVerdict({
+  industries: META.industries,
+  getLang: () => lang,
+  T, esc,
+  aboutUrl: META.about_url,
+});
 
 // 地圖一次只畫一張表，所以只有兩色：在這張表上、不在。
 // 三張表各有自己的「在」色，檢視之間才分得出來——但同一個畫面上永遠只有兩種。
