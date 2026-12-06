@@ -64,17 +64,20 @@ class TestKnownFacts(unittest.TestCase):
 
 class TestBuiltPages(unittest.TestCase):
 
-    def pages(self):
-        return sorted((ROOT / "dist").glob("*.html"))
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = sorted((ROOT / "dist").glob("*.html"))
+        if not cls.pages:
+            raise unittest.SkipTest("dist/ 裡沒有頁面，請先 make all")
 
     def test_產出頁面沒有殘留注入點(self):
-        for p in self.pages():
+        for p in self.pages:
             html = p.read_text(encoding="utf-8")
             for token in ("__DATA__", "__TITLE__"):
                 self.assertNotIn(token, html, f"{p.name} 有未替換的 {token}")
 
     def test_產出頁面有viewport與charset(self):
-        for p in self.pages():
+        for p in self.pages:
             html = p.read_text(encoding="utf-8")[:2000]
             self.assertIn('name="viewport"', html, p.name)
             self.assertIn('charset="utf-8"', html, p.name)
@@ -84,7 +87,7 @@ class TestBuiltPages(unittest.TestCase):
         # 這條擋的是「加新州時忘了把寫死的州名改掉」。
         import re
         other = {"qld": "新南威爾斯", "nsw": "昆士蘭", "vic": "昆士蘭", "wa": "昆士蘭"}
-        for p in self.pages():
+        for p in self.pages:
             wrong = other.get(p.stem)
             if not wrong:
                 continue

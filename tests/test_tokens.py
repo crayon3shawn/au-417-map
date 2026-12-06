@@ -9,7 +9,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOKENS = ROOT / "src" / "tokens.css"
 TEMPLATES = [ROOT / "src" / "template.html", ROOT / "src" / "portal.html",
              ROOT / "src" / "about.html"]
-PAGES = sorted((ROOT / "dist").glob("*.html"))
 
 THEME_BLOCKS = [
     (r"^:root\{(.*?)^\}", "light"),
@@ -54,20 +53,26 @@ class TestTokenSource(unittest.TestCase):
 
 class TestBuiltPages(unittest.TestCase):
 
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = sorted((ROOT / "dist").glob("*.html"))
+        if not cls.pages:
+            raise unittest.SkipTest("dist/ 裡沒有頁面，請先 make all")
+
     def light_tokens(self, page):
         body = re.search(r"^:root\{(.*?)^\}", page.read_text(encoding="utf-8"), re.S | re.M)
         return decls(body.group(1)) if body else {}
 
     def test_每個產出頁面都只有一組token定義(self):
-        for p in PAGES:
+        for p in self.pages:
             with self.subTest(page=p.name):
                 n = len(re.findall(r"^:root\{", p.read_text(encoding="utf-8"), re.M))
                 self.assertEqual(n, 1, "重複注入或樣板殘留了自己的宣告")
 
     def test_所有產出頁面的配色完全一致(self):
-        if len(PAGES) < 2:
+        if len(self.pages) < 2:
             self.skipTest("產出頁面不足兩個")
-        first, *rest = PAGES
+        first, *rest = self.pages
         base = self.light_tokens(first)
         self.assertTrue(base, "讀不到 token")
         for p in rest:
@@ -78,7 +83,7 @@ class TestBuiltPages(unittest.TestCase):
     def test_頁面用到的token都有定義(self):
         # 有些 token 是元素層級的區域變數（style="--sw:…"），不在 :root 裡，
         # 所以要看整份文件有沒有定義過，不是只看主題區塊。
-        for p in PAGES:
+        for p in self.pages:
             text = p.read_text(encoding="utf-8")
             declared = set(re.findall(r"(--[a-z0-9-]+)\s*:", text))
             # 也有些區域變數是 JS 在執行時設的（style.setProperty）
@@ -89,7 +94,7 @@ class TestBuiltPages(unittest.TestCase):
 
     def test_主題token在三個區塊都齊全(self):
         # 頁面實際用到的全域 token，三個主題下都必須有值
-        for p in PAGES:
+        for p in self.pages:
             text = p.read_text(encoding="utf-8")
             root = set(self.light_tokens(p))
             for pattern, name in THEME_BLOCKS[1:]:
@@ -97,10 +102,6 @@ class TestBuiltPages(unittest.TestCase):
                 with self.subTest(page=p.name, block=name):
                     self.assertIsNotNone(m, f"{p.name} 缺少 {name} 區塊")
                     self.assertEqual(set(decls(m.group(1))), root)
-
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
 
 
 class TestSharedComponents(unittest.TestCase):
@@ -167,3 +168,7 @@ class TestNoDeadCSS(unittest.TestCase):
                     if cls not in corpus:
                         dead.add(f"{name}: .{cls}")
         self.assertEqual(set(), dead, "CSS 有沒人用的 class")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
