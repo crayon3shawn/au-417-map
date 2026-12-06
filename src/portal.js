@@ -37,130 +37,26 @@ function T(key, vars){
 const stLabel  = s => lang === 'zh' ? s.label : s.name;
 const indLabel = () => lang === 'zh' ? industry.label : (industry.label_en || industry.label);
 const indScope = () => lang === 'zh' ? industry.scope : (industry.scope_en || industry.scope);
-const joinList = a => a.join(T('p_list_sep'));
 
 const HA = `<a href="${META.source_url}" target="_blank" rel="noopener">`;
 
-// 三個互斥的答案，跟各州地圖用同一套說法
-// 判定文字要跟著選定的產業變，所以是函式不是常數
-const CAT_COLOR = {work:'var(--c-work)', rebuild:'var(--c-rebuild)', none:'var(--c-none)'};
 // 目前顯示的是哪一筆（郵區或行政區）。換產業／換語言時要照原樣重畫，
 // 所以宣告在所有會用到它的函式之前。
 let shownPc = null, shownName = null, shownRegion = null;
-// 位元記的是地區表成員資格，判定取決於問的是哪一組產業
-const BIT_FIRE = 8, BIT_DISASTER = 16, REBUILD = BIT_FIRE | BIT_DISASTER;
 const catFor = (f, mask) => (f & mask) ? 'work' : (f & REBUILD) ? 'rebuild' : 'none';
-
-// 查一個郵區，答案直接把所有產業一次講完，不要求使用者先承諾一個行業。
-//
-// 可以這樣做是因為 417 的六個產業只有兩種地區組合：建築／農牧／礦業／漁業
-// 與採珠／林業伐木走 regional，觀光與餐旅走 remote + northern。所以「六個
-// 選項」實際上只有兩個答案，列出來最多兩列。
-//
-// 而這兩個答案分歧得很厲害——全澳 2715 個郵區裡有 1404 個（51.7%）兩組判定
-// 不同。先選產業的話，超過一半的查詢會因為一個使用者沒意識到自己做過的選擇
-// 而拿到相反的答案。最極端的是 Rottnest Island（6161）與 Norfolk Island
-// （2899）：預設的建築業回答「完全不算」，但那兩座島上實際存在的工作是觀光
-// 餐旅，而觀光餐旅「算」。
-//
-// 分組從 industry_masks 現算，不寫死。哪天官網把某一行移到別張表，這裡會
-// 自己變成三組。
-function indGroups(){
-  const out = [];
-  for(const i of DATA.industry_masks){
-    const nm = lang === 'zh' ? i.label : (i.label_en || i.label);
-    const g = out.find(x => x.mask === i.mask);
-    if(g) g.names.push(nm); else out.push({mask: i.mask, names: [nm]});
-  }
-  return out;
-}
 
 let industry = DATA.industry_masks.find(i => i.key === DATA.industry) || DATA.industry_masks[0];
 // 各州統計、行政區分布、候選清單的色點仍然要挑一個產業來數——那些是分布，
 // 不是判定，一次只能用一把尺。郵區判定已經不走這條路了。
 const catOf = f => catFor(f, industry.mask);
 
-// 這個郵區有沒有災後重建這條路。宣告在這裡而不是用到的地方附近——
-// paintDot 與 answerBody 都要用，放在後面只是靠「那些函式要等互動
-// 才跑」僥倖躲過 TDZ（CAT_COLOR 先前就是這樣）。
-const hasRecovery = f => !!(f & REBUILD);
-
-// 候選列的色點。左半＝走 Regional 的五個產業，右半＝觀光餐旅，順序跟答案
-// 面板的產業列一致——所以左右兩半在兩個地方是同一件事。
-//
-// 只有兩個值：算／不算。**不可以**再有第三個「只有重建算」的值：那是把
-// 郵區層級的東西（有沒有災後重建這條路）畫成產業層級的判定，正是這一版
-// 要拆掉的誤讀。原本 2715 個郵區裡有 1073 個（39.5%）右半是藍的，而點進去
-// 之後面板那一列是灰的——色點跟答案自己打架。
-//
-// 重建改用外環表示。它是郵區的屬性，不屬於任何一個產業，所以畫成整顆點的
-// 外框而不是其中一半。
-function paintDot(btn, f){
-  const g = indGroups();
-  const c = m => (f & m) ? CAT_COLOR.work : CAT_COLOR.none;
-  btn.style.setProperty('--hc', c(g[0].mask));
-  btn.style.setProperty('--hc2', c(g[g.length - 1].mask));
-  btn.classList.toggle('rt', hasRecovery(f));
-}
-
-// 答案面板的兩個組成。
-//
-// 這裡的模型換過一次。原本把「災後重建」當成某個產業的判定值之一，畫面上會
-// 出現「觀光與餐旅 → 只有災後重建工作算」——那句話會被讀成「你的餐旅工作在
-// 這裡算，只是限制多一點」。實際上不是：餐旅工作在那個郵區完全不算，能算的
-// 是去做重建工作本身（土建、拆除、修繕、道路橋樑），而那跟你本來做哪一行
-// 無關。data/industries.json 的 recovery.note 本來就寫著「災後重建是獨立於
-// 產業的另一條路，任何產業都適用」，是介面沒有照著呈現。
-//
-// 所以現在拆成兩個獨立的問題：
-//   1. 我這一行的一般工作在這裡算不算？（看地區表，逐產業）
-//   2. 這個郵區有沒有災後重建這條路？（看災害表，不分產業）
-
-function answerHead(f){
-  const groups = indGroups().map(g => ({names: g.names, work: !!(f & g.mask)}));
-  const allWork = groups.every(g => g.work);
-  const noneWork = groups.every(g => !g.work);
-  if(!allWork && !noneWork) return {say: T('say_depends'), band: 'var(--ink)', none: false};
-  if(allWork) return {say: T('say_all_work'), band: CAT_COLOR.work, none: false};
-  return hasRecovery(f)
-    ? {say: T('say_rebuild_only'), band: CAT_COLOR.rebuild, none: false}
-    : {say: T('say_all_none'),     band: CAT_COLOR.none,    none: true};
-}
-
-function answerBody(f){
-  const groups = indGroups().map(g => ({names: g.names, work: !!(f & g.mask)}));
-  const uniform = groups.every(g => g.work === groups[0].work);
-  // 兩組結論一樣時標題那一句已經把話講完，不再列兩行同樣的東西。
-  const rows = uniform ? '' : groups.map(g =>
-      `<div class="verdict" style="--vc:${g.work ? CAT_COLOR.work : CAT_COLOR.none}">`
-      + `<span class="dot"></span><span><b>${esc(T(g.work ? 'grp_work' : 'grp_nowork'))}</b>`
-      + `<br>${esc(joinList(g.names))}</span></div>`
-    ).join('');
-  if(!hasRecovery(f)) return rows;
-  // 表名要寫出來：送件時官方問的就是這個。tbl_* 自己就帶著「官方表：」，
-  // 不要再加一層標籤。
-  // 答案面板只留「要不要繼續看下去」需要的三件事：這裡有另一條路、判斷的
-  // 對象是工作不是工種、是哪一張表加起算日。範圍、官方舉例、送件注意事項、
-  // 天數計算全部搬到頁面下方的 #recovery。
-  //
-  // 為什麼搬：那些內容加起來七段，塞在郵遞區號正下方會把答案本身淹掉，而它們
-  // 是「決定要走這條路之後才需要讀」的東西，不是查詢當下的判斷依據。
-  const when = [(f & BIT_FIRE) ? [T('tbl_bushfire'), T('rec_fire_when')] : null,
-                (f & BIT_DISASTER) ? [T('tbl_disaster'), T('rec_disaster_when')] : null]
-      .filter(Boolean)
-      .map(([tbl, w]) => `<p class="rt"><em class="tbl">${esc(tbl)}</em> ${esc(w)}</p>`).join('');
-  return rows
-    + `<div class="route"><b>${esc(T('recovery_h'))}</b>`
-    + `<p><em class="key">${esc(T('rec_key'))}</em></p>`
-    + when
-    // 跨頁錨點：完整說明住在說明頁，工具頁上沒有那個區塊。
-    // 沒有 about_url（TARGET=artifact 沒填）時就不放連結——寧可少一個入口，
-    // 也不要給一個點了不會動的東西。
-    + (META.about_url
-        ? `<p><a class="more" href="${META.about_url}#recovery">${esc(T('rec_more'))}</a></p>`
-        : '')
-    + `</div>`;
-}
+// 判定與候選色點由共用的 src/verdict.js 提供；用 var 掛到頂層供 tests/answers.js 驗。
+var { paintDot, answerHead, answerBody } = createVerdict({
+  industries: DATA.industry_masks,
+  getLang: () => lang,
+  T, esc,
+  aboutUrl: META.about_url,
+});
 
 const indSel = document.getElementById('ind');
 function fillIndustries(){
