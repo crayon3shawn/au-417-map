@@ -1,16 +1,30 @@
 """入口頁與州頁對同一個郵區必須給出同一個答案。
 
-答案面板的邏輯兩頁各有一份（兩頁不共用 JS），重複的東西會漂，而且漂掉不會有
-任何錯誤訊息。這個專案已經被咬過一次——入口頁改成一次列出全部產業之後，州頁
-還停在「只看選擇器選的那一行」，而使用者正是照著入口頁的按鈕跳過去的。
-
-比的是行為不是原始碼：把兩頁的 answerHead／answerBody 叫出來，餵 32 種旗標
-組合比對輸出。細節見 tests/answers.js。
+答案面板與色點的邏輯現在集中在共用的 src/verdict.js，兩頁不再各寫一份。
+這裡同時從結構（不准在頁面 JS 重複定義）與行為（兩頁在 zh／en 下對 32 種
+旗標組合跑 answerHead／answerBody／paintDot）兩層守住。細節見 tests/answers.js。
 """
-import unittest, subprocess, shutil, pathlib
+import unittest, subprocess, shutil, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NODE = shutil.which("node")
+
+
+class TestVerdictSingleSource(unittest.TestCase):
+
+    def test_判定與色點邏輯集中在verdict_js(self):
+        self.assertTrue((ROOT / "src" / "verdict.js").exists(),
+                        "缺少共用模組 src/verdict.js")
+        for tpl in ("template.html", "portal.html"):
+            html = (ROOT / "src" / tpl).read_text(encoding="utf-8")
+            self.assertIn("__VERDICT__", html,
+                          f"src/{tpl} 缺少 __VERDICT__ 注入點")
+        for name in ("map.js", "portal.js"):
+            js = (ROOT / "src" / name).read_text(encoding="utf-8")
+            for fn in ("indGroups", "paintDot", "answerHead", "answerBody"):
+                self.assertIsNone(
+                    re.search(rf"\bfunction\s+{fn}\s*\(", js),
+                    f"src/{name} 重複定義了 {fn}()，請改用 src/verdict.js 的 createVerdict()")
 
 
 @unittest.skipIf(NODE is None, "找不到 node，略過兩頁答案比對")

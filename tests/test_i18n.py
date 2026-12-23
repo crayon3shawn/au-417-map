@@ -14,7 +14,7 @@ STRINGS = json.loads((ROOT / "data" / "strings.json").read_text(encoding="utf-8"
 HTML = ["template.html", "portal.html", "about.html"]
 # foot.js 是兩頁共用的頁尾，也帶介面文字——漏掉它的話，頁尾的字可以
 # 寫死中文而不被抓到，而那正是這整組測試要防的事。
-JS = ["map.js", "portal.js", "about.js", "foot.js"]
+JS = ["map.js", "portal.js", "about.js", "foot.js", "verdict.js"]
 
 CJK = re.compile(r"[一-鿿]")
 

@@ -289,6 +289,11 @@ def foot_js():
     return (ROOT / "src" / "foot.js").read_text(encoding="utf-8")
 
 
+def verdict_js():
+    """郵區判定與候選色點。入口頁與州頁共用，避免兩頁邏輯漂開。"""
+    return (ROOT / "src" / "verdict.js").read_text(encoding="utf-8")
+
+
 def url_js():
     """可分享的網址（?ind=&pc=）。兩頁共用同一份格式——各寫一份的話，改了一邊
     只會變成入口頁貼出來的連結在州頁打不開，不會有錯誤訊息。"""
@@ -448,6 +453,7 @@ def main(state):
                          ("__THEME__", theme_js()),
                          ("__URL__", url_js()),
                          ("__FOOT__", foot_js()),
+                         ("__VERDICT__", verdict_js()),
                          ("__CSS__", part("map.css")),
                          ("__JS__", part("map.js").replace("// @ts-check\n", "", 1)),
                          # JS 一跑就會依語言改寫 document.title，這裡只是後備，
