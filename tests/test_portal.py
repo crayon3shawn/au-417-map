@@ -90,10 +90,6 @@ class TestDeliverable(unittest.TestCase):
         self.assertFalse(is_deliverable({}, "vic"))
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class TestMainName(unittest.TestCase):
     """代表地名要是使用者認得出來的那個鎮。
 
@@ -144,3 +140,7 @@ class TestMainName(unittest.TestCase):
         for pc, v in idx.items():
             with self.subTest(pc=pc):
                 self.assertNotIn(v[1], v[2] or [], f"{pc} 的代表名同時也在其餘地名裡")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
