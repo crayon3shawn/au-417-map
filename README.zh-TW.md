@@ -561,7 +561,7 @@ make build STATE=vic
 
 ## 授權與開源
 
-**目前尚未加上 LICENSE，開源前有事情要處理。**
+**程式碼已加上 [MIT License](LICENSE)；以下是 `data/` 裡第三方衍生資料的授權注意事項。**
 
 本專案自己的程式碼（`fetch/`、`build*.py`、`lib.py`、`src/`、`tests/`）沒有問題，
 問題在 `data/` 裡進了版控的衍生資料：
@@ -615,3 +615,12 @@ make build STATE=vic
 
 含有澳洲統計局（ABS）依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 授權提供的資料：ASGS 2021 Postal Areas（POA）與 State and Territory（STE）。
+
+## License
+
+本專案的程式碼以 [MIT License](LICENSE) 授權。
+
+資料不在 MIT 授權範圍內，仍依各上游來源的授權：澳洲統計局（ABS）的邊界資料
+（ASGS 2021 Postal Areas（POA）與 State and Territory（STE））依
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。其他上游資料
+各自維持原本的授權，詳見上方資料來源表與「授權與開源」一節。

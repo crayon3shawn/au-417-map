@@ -1,5 +1,7 @@
 # au-417-map — Australia 417 Specified Work Map
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue.svg)](https://crayon3shawn.github.io/au-417-map/) [![Tests: 125 passing](https://img.shields.io/badge/Tests-125%20passing-brightgreen.svg)](#%E4%B8%AD%E6%96%87%E5%BF%AB%E9%80%9F%E8%AA%AA%E6%98%8E)
+
 **English** · [繁體中文（完整設計文件）](README.zh-TW.md)
 
 An interactive map that answers one question for Working Holiday Makers in Australia:
@@ -91,3 +93,13 @@ make serve                # http://127.0.0.1:8731/index.html
 Contains data from the Australian Bureau of Statistics (ABS) under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): ASGS 2021 Postal Areas (POA)
 and State and Territory (STE).
+
+## License
+
+The source code in this repository is licensed under the [MIT License](LICENSE).
+
+The data is not covered by the MIT License and remains under its upstream terms:
+boundary data from the Australian Bureau of Statistics (ABS), ASGS 2021 Postal
+Areas (POA) and State and Territory (STE), is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other upstream data
+keeps its own terms, as listed under [Data sources](#data-sources).
