@@ -24,3 +24,56 @@ function writeUrlState(ind, pc) {
   var s = q.toString();
   history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
 }
+
+/* ---- 語言 ----
+   三頁共用同一套判斷順序，放在這裡理由同上：各寫一份遲早會漂。
+
+   優先順序：
+     1. 網址 ?lang=zh / ?lang=en（不分大小寫，zh-TW、zh-Hant → zh；en-AU → en）
+        ——分享出去的連結指定了語言，就照連結。只是點進來不會寫入 localStorage，
+        否則別人貼一個英文連結就把你的偏好永久改掉了。
+     2. localStorage 的 'lang'（使用者按過切換鈕才會有）
+     3. 瀏覽器語言：navigator.languages / navigator.language 以 zh 開頭 → 中文
+     4. 其餘一律英文 */
+function normLang(v) {
+  if (typeof v !== 'string') return null;
+  var s = v.trim().toLowerCase();
+  if (s.indexOf('zh') === 0) return 'zh';
+  if (s.indexOf('en') === 0) return 'en';
+  return null;
+}
+
+function resolveLang() {
+  try {
+    var q = (typeof location !== 'undefined' && location && location.search) || '';
+    var fromUrl = normLang(new URLSearchParams(q).get('lang'));
+    if (fromUrl) return fromUrl;
+  } catch (_) {}
+  try {
+    var saved = localStorage.getItem('lang');
+    if (saved === 'zh' || saved === 'en') return saved;
+  } catch (_) {}
+  try {
+    if (typeof navigator !== 'undefined' && navigator) {
+      var list = (navigator.languages && navigator.languages.length)
+        ? navigator.languages : [navigator.language];
+      var first = list[0];
+      if (typeof first === 'string' && first) return normLang(first) === 'zh' ? 'zh' : 'en';
+    }
+  } catch (_) {}
+  return 'en';
+}
+
+/* 按切換鈕：存偏好，並把網址上的 ?lang= 換成新的語言。不改網址的話，
+   帶著 ?lang=en 的頁面切到中文後一重新整理又跳回英文——鈕看起來像沒作用。 */
+function saveLang(lang) {
+  try { localStorage.setItem('lang', lang); } catch (_) {}
+  try {
+    if (typeof history === 'undefined' || !history.replaceState) return;
+    var q = new URLSearchParams(location.search);
+    if (!q.has('lang')) return;
+    q.set('lang', lang);
+    var s = q.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  } catch (_) {}
+}

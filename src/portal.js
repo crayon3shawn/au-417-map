@@ -22,11 +22,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 // ---- 語言 ----
 // 兩種語言的字串都在頁面裡，靠切換鈕換。跟各州地圖共用 localStorage 的 'lang'
 // 鍵——同源，所以從這裡點進地圖會沿用同一個語言，不會中文入口配英文地圖。
-// 預設中文：不猜 navigator.language，猜的話瀏覽器語言與站台預設不一致的人
-// 每頁看到的語言都不一樣。想看英文的人按一次鈕，之後都記得。
+// 初始語言：?lang= → localStorage → 瀏覽器語言 → 英文（resolveLang 在 url.js）。
 const S = META.strings;
-const savedLang = (() => { try { return localStorage.getItem('lang'); } catch (_) { return null; } })();
-let lang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : 'zh';
+let lang = resolveLang();
 
 /** @param {string} key @param {Record<string,string|number>} [vars] */
 function T(key, vars){
@@ -496,7 +494,7 @@ function applyLang(){
 }
 langBtn.addEventListener('click', () => {
   lang = lang === 'zh' ? 'en' : 'zh';
-  try { localStorage.setItem('lang', lang); } catch (_) {}
+  saveLang(lang);
   applyLang();
 });
 

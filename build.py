@@ -456,10 +456,9 @@ def main(state):
                          ("__VERDICT__", verdict_js()),
                          ("__CSS__", part("map.css")),
                          ("__JS__", part("map.js").replace("// @ts-check\n", "", 1)),
-                         # JS 一跑就會依語言改寫 document.title，這裡只是後備，
-                         # 所以雙語並列——寫死單一語言的話切語言標題不會動。
-                         ("__TITLE__", f"{LABELS.get(state, STATES[state]['name'])}"
-                                       f" 417 集簽地圖 · {STATES[state]['name']} 417 Visa Map"),
+                         # JS 一跑就會依語言改寫 document.title，這裡只是後備：
+                         # 預設英文，給爬蟲與英文訪客，避免先閃一下中文。
+                         ("__TITLE__", f"{STATES[state]['name']} 417 Visa Map"),
                          ("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))):
         if token not in html:
             raise SystemExit(f"樣板裡找不到注入點 {token}")
