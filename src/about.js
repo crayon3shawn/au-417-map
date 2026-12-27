@@ -10,8 +10,7 @@
 const DATA = __DATA__;
 const META = DATA.meta;
 const S = META.strings;
-const savedLang = (() => { try { return localStorage.getItem('lang'); } catch (_) { return null; } })();
-let lang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : 'zh';
+let lang = resolveLang();
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function T(key, vars){
@@ -156,7 +155,7 @@ function applyLang(){
 }
 langBtn.addEventListener('click', () => {
   lang = lang === 'zh' ? 'en' : 'zh';
-  try { localStorage.setItem('lang', lang); } catch (_) {}
+  saveLang(lang);
   applyLang();
 });
 

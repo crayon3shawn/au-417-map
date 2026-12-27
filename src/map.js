@@ -32,11 +32,9 @@ const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k i
 // 兩種語言的字串都在頁面裡，靠切換鈕換。分成兩份產出的話 Artifact 會加倍，
 // 每份都要單獨設分享權限——那個摩擦比多帶幾 KB 字串大得多。
 const S = META.strings;
-const savedLang = (() => { try { return localStorage.getItem('lang'); } catch (_) { return null; } })();
-// 預設中文，不猜 navigator.language。猜的話瀏覽器語言是英文的人會看到
-// 中文入口頁配英文地圖；而且入口頁與這裡共用 localStorage 的 'lang'，
-// 從入口頁點進來自然沿用同一個語言。
-let lang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : 'zh';
+// 初始語言：?lang= → localStorage → 瀏覽器語言 → 英文（resolveLang 在 url.js）。
+// 入口頁用同一個函式與同一個 localStorage 鍵，點進來自然沿用同一個語言。
+let lang = resolveLang();
 
 /** @param {string} key @param {Record<string,string|number>} [vars] */
 function T(key, vars){
@@ -1103,7 +1101,7 @@ function applyLang(){
 
 langBtn.addEventListener('click', () => {
   lang = lang === 'zh' ? 'en' : 'zh';
-  try { localStorage.setItem('lang', lang); } catch (_) {}
+  saveLang(lang);
   applyLang();
 });
 

@@ -50,7 +50,8 @@ function stub(name) {
 // 把一個產出頁面跑起來，回傳它的全域物件（頁面定義的頂層函式在上面）。
 // 拋錯就讓它往上丟——呼叫端決定要怎麼報。
 // seed.localStorage：頁面在載入時就從 localStorage 讀語言（`lang` 是閉包裡的
-// let，跑完之後從外面設不到），所以要驗英文版就只能在啟動前先塞進去。
+// let，跑完之後從外面設不到），所以要驗某個語言就只能在啟動前先塞進去。
+// seed.search：location.search（測 ?lang=）。
 function runPage(file, seed) {
   const html = fs.readFileSync(file, 'utf8');
   // 頁面有兩段腳本：先是主題切換（要在繪製前跑），最後才是主程式。
@@ -74,10 +75,9 @@ function runPage(file, seed) {
     }),
     window: stub('window'),
     performance: { now: () => 0, getEntriesByType: () => [{}] },
-    location: { hash: '#pc=4870', href: 'about:blank', search: '', pathname: '/qld.html' },
-    history: { replaceState() {}, pushState() {} },
+    location: { hash: '#pc=4870', href: 'about:blank', search: (seed && seed.search) || '', pathname: '/qld.html' },
+    history: { replaceState(_s, _t, url) { (sandbox._urls = sandbox._urls || []).push(url); }, pushState() {} },
     URLSearchParams,
-    navigator: { language: 'zh-TW' },
     localStorage: {
       _v: Object.assign({}, seed && seed.localStorage),
       getItem(k) { return Object.prototype.hasOwnProperty.call(this._v, k) ? this._v[k] : null; },
@@ -102,6 +102,9 @@ function runPage(file, seed) {
     ResizeObserver: function () { this.observe = () => {}; this.disconnect = () => {}; },
     console,
   };
+  // seed.navigator：null 代表完全沒有 navigator（像 Node）；沒給就用英文瀏覽器。
+  if (!(seed && 'navigator' in seed)) sandbox.navigator = { language: 'en-US' };
+  else if (seed.navigator !== null) sandbox.navigator = seed.navigator;
   sandbox.globalThis = sandbox;
   sandbox.self = sandbox;
 

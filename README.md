@@ -1,6 +1,6 @@
 # au-417-map — Australia 417 Specified Work Map
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue.svg)](https://crayon3shawn.github.io/au-417-map/) [![Tests: 125 passing](https://img.shields.io/badge/Tests-125%20passing-brightgreen.svg)](#%E4%B8%AD%E6%96%87%E5%BF%AB%E9%80%9F%E8%AA%AA%E6%98%8E)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue.svg)](https://crayon3shawn.github.io/au-417-map/) [![Tests: 129 passing](https://img.shields.io/badge/Tests-129%20passing-brightgreen.svg)](#%E4%B8%AD%E6%96%87%E5%BF%AB%E9%80%9F%E8%AA%AA%E6%98%8E)
 
 **English** · [繁體中文（完整設計文件）](README.zh-TW.md)
 
@@ -82,7 +82,7 @@ make update   # re-fetch official data into data/ (needs network), then review g
 
 ```bash
 make all                  # 建全部州頁 + 入口頁
-make test                 # 125 項，不連網
+make test                 # 129 項，不連網
 make serve                # http://127.0.0.1:8731/index.html
 ```
 
