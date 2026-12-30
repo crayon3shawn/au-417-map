@@ -101,7 +101,9 @@
   .app-map > svg.au{aspect-ratio:var(--au-aspect, 1.35);
     max-height:52vh;min-height:240px;flex:none}
   .dist{margin-bottom:30px}
-  .doc{padding-left:0;padding-right:0}
+  /* 左右留白與上面的 .app 一致（26px、同樣的 640px 上限），否則選單與產業卡
+     會貼到螢幕邊緣。 */
+  .doc{padding-left:26px;padding-right:26px;max-width:640px}
 }
 /* 各州卡片拿掉之後，這個標頭只剩產業選擇器。 */
 .disthd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
