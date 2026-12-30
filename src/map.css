@@ -144,8 +144,9 @@ svg.map.drag{cursor:grabbing}
   opacity:var(--fill-a);border:.5px solid var(--edge)}
 /* 「其中 N 個還有另一條路」。用文字回答「我是不是漏看了什麼」，不加第二個
    顏色軸——一次一張表的前提才守得住。做成按鈕，點一下直接切到那張表。 */
-.lghint{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:5px}
-.lghint button{appearance:none;border:0;background:none;padding:1px 0;
+/* 每行只有一個動作，整行都能點：按鈕撐滿寬度，點擊區不只文字本身。 */
+.lghint{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:5px}
+.lghint button{appearance:none;border:0;background:none;padding:4px 0;width:100%;
   font:inherit;font-size:11.5px;line-height:1.4;color:var(--ink-3);
   cursor:pointer;text-align:left}
 .lghint button:hover{color:var(--accent)}

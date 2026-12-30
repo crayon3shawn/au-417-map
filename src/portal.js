@@ -70,11 +70,10 @@ function fillIndustries(){
   }
 }
 function applyIndustry(){
-  // 跟各州頁同一種卡片：標題列說這張卡在講什麼，內容區放範圍與官方連結。
+  // 跟各州頁同一種卡片：範圍與官方連結。不加標題列——選單就在正上方。
   const tables = (industry.areas || []).map(covName).join(T('p_area_join'));
   document.getElementById('indnote').innerHTML =
-    `<div class="hd">${esc(T('industry_table'))}</div>`
-    + `<div class="bd">${esc(indScope() || '')} `
+    `<div class="bd">${esc(indScope() || '')} `
     + `${HA}${esc(T('official_def', {tables}))}</a></div>`;
   // 原本這裡還有一句「這個選擇只決定下方統計」。選擇器搬到統計上面之後，
   // 那句話變成在解釋一個已經看得出來的關係——控制項就長在它的效果旁邊。

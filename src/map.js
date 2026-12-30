@@ -550,11 +550,10 @@ function applyIndustry(){
     }
   }
   // 範圍是官方定義的中文摘要，不是官方文字，所以一定要附原文連結讓人核對。
-  // 標題列只標「這張卡在講什麼」，適用的郵區表放在連結上——連結本來就是要
-  // 帶人去看那張表，表名放在那裡比放在標題更貼近它的用途。
+  // 不另放標題列：卡片就在「你做哪一行」選單正下方，再標一次「產業定義」
+  // 只是把選單的名字重講一遍。
   indNote.innerHTML =
-    `<div class="hd">${esc(T('industry_table'))}</div>`
-    + (indScope()
+    (indScope()
         ? `<div class="bd">${esc(indScope())} `
           + `<a href="${META.source_url}" target="_blank" rel="noopener">${esc(T('official_def', {tables}))}</a></div>`
         : '');

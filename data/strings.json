@@ -121,10 +121,6 @@
       "en": "Your industry",
       "zh": "你做哪一行"
     },
-    "industry_table": {
-      "en": "What this work covers",
-      "zh": "產業定義"
-    },
     "leg_also_fire": {
       "en": "{n} of those are in a bushfire declared area",
       "zh": "其中 {n} 個是叢林大火宣告區"
@@ -190,8 +186,8 @@
       "zh": "全澳入口"
     },
     "official_def": {
-      "en": "See the official {tables} list →",
-      "zh": "請參考官方 {tables} →"
+      "en": "Open the official {tables} list →",
+      "zh": "打開官方 {tables} 清單 →"
     },
     "p_area_bushfire": {
       "en": "Declared bushfire areas",
